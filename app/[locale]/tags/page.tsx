@@ -10,6 +10,7 @@ export default function TagsPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound()
   const locale = params.locale
   const counts = getPostsForLocale(allBlogs, locale)
+    .filter((post) => !post.draft)
     .flatMap((post) => post.tags || [])
     .reduce<Record<string, number>>((result, tag) => {
       const key = slug(tag)

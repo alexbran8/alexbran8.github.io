@@ -9,9 +9,9 @@ import { notFound } from 'next/navigation'
 export function generateStaticParams() {
   return locales.flatMap((locale) => {
     const tags = new Set(
-      getPostsForLocale(allBlogs, locale).flatMap((post) =>
-        (post.tags || []).map((tag) => slug(tag))
-      )
+      getPostsForLocale(allBlogs, locale)
+        .filter((post) => !post.draft)
+        .flatMap((post) => (post.tags || []).map((tag) => slug(tag)))
     )
     return [...tags].map((tag) => ({ locale, tag: encodeURI(tag) }))
   })
@@ -22,7 +22,7 @@ export default function TagPage({ params }: { params: { locale: string; tag: str
   const locale = params.locale
   const tag = decodeURI(params.tag)
   const title = tag[0].toUpperCase() + tag.split(' ').join('-').slice(1)
-  const localePosts = getPostsForLocale(allBlogs, locale)
+  const localePosts = getPostsForLocale(allBlogs, locale).filter((post) => !post.draft)
   const posts = allCoreContent(
     sortPosts(localePosts.filter((post) => post.tags?.some((postTag) => slug(postTag) === tag)))
   )
