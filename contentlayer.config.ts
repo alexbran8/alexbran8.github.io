@@ -1,5 +1,5 @@
 import { defineDocumentType, ComputedFields, makeSource } from 'contentlayer2/source-files'
-import { writeFileSync } from 'fs'
+import { readdirSync, readFileSync, writeFileSync } from 'fs'
 import readingTime from 'reading-time'
 import { slug } from 'github-slugger'
 import path from 'path'
@@ -85,6 +85,27 @@ function createSearchIndex(allBlogs) {
       JSON.stringify(allCoreContent(sortPosts(allBlogs)))
     )
     console.log('Local search index generated...')
+  }
+}
+
+// Contentlayer emits import assertions, which Node 22+ no longer parses.
+function updateGeneratedJsonImportAttributes(directory: string) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const filePath = path.join(directory, entry.name)
+
+    if (entry.isDirectory()) {
+      updateGeneratedJsonImportAttributes(filePath)
+    } else if (entry.isFile() && filePath.endsWith('.mjs')) {
+      const contents = readFileSync(filePath, 'utf8')
+      const updatedContents = contents.replace(
+        /assert \{ type: 'json' \}/g,
+        "with { type: 'json' }"
+      )
+
+      if (contents !== updatedContents) {
+        writeFileSync(filePath, updatedContents)
+      }
+    }
   }
 }
 
@@ -177,6 +198,7 @@ export default makeSource({
     ],
   },
   onSuccess: async (importData) => {
+    updateGeneratedJsonImportAttributes(path.join(root, '.contentlayer', 'generated'))
     const { allBlogs } = await importData()
     createTagCount(allBlogs)
     createSearchIndex(allBlogs)
