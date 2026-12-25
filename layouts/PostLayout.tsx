@@ -10,12 +10,11 @@ import Tag from '@/components/Tag'
 import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import { FormattedMessage } from 'react-intl'
+import ShareButtons from '@/components/ShareButtons'
 
 const editUrl = (path) => `${siteMetadata.siteRepo}/blob/main/data/${path}`
 const discussUrl = (path) =>
   `https://mobile.twitter.com/search?q=${encodeURIComponent(`${siteMetadata.siteUrl}/${path}`)}`
-const facebookShareUrl = (path) =>
-  `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${siteMetadata.siteUrl}/${path}`)}`
 
 const postDateTemplate: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -108,9 +107,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                       {` • `}
                     </>
                   )}
-                  <Link href={facebookShareUrl(path)} target="_blank" rel="noopener noreferrer">
-                    <FormattedMessage id="post.shareFacebook" defaultMessage="Share on Facebook" />
-                  </Link>
+                  <ShareButtons url={`${siteMetadata.siteUrl}/${path}`} />
                 </div>
               )}
               {/* @ts-ignore known issue */}
